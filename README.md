@@ -1,12 +1,12 @@
 # 🎙️ Voice Bridge
 
-An AI-powered multilingual voice and video translation platform that translates speech, text, and videos into multiple Indian languages using Speech Recognition, Machine Translation, and Text-to-Speech technologies.
+An -powered multilingual voice and video translation platform that translates speech, text, and videos into multiple Indian languages using Speech Recognition, Machine Translation, and Text-to-Speech technologies.
 
 ---
 
 # 📖 Project Overview
 
-Voice Bridge AI is an intelligent language translation platform designed to break communication barriers by translating English speech, text, and videos into regional Indian languages.
+Voice Bridge  is an intelligent language translation platform designed to break communication barriers by translating English speech, text, and videos into regional Indian languages.
 
 The system automatically:
 
