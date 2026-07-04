@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Bridge AI: English-to-Indic Video Translation</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Background elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-wand-magic-sparkles logo-icon"></i>
+                <h1>Voice Bridge <span class="accent-text">AI</span></h1>
+            </div>
+            <p class="subtitle">Classical NLP English-to-Indic Video Translation Engine</p>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Sidebar: Upload & Pipeline Status -->
+            <div class="dashboard-sidebar">
+                <!-- Video Upload Section -->
+                <div class="glass-card upload-section">
+                    <h3><i class="fa-solid fa-file-video"></i> Translation Input</h3>
+                    
+                    <!-- Input Mode Tabs -->
+                    <div class="input-tabs">
+                        <button type="button" class="input-tab-btn active" id="tab-video-mode"><i class="fa-solid fa-file-video"></i> Video</button>
+                        <button type="button" class="input-tab-btn" id="tab-text-mode"><i class="fa-solid fa-keyboard"></i> Text</button>
+                        <button type="button" class="input-tab-btn" id="tab-voice-mode"><i class="fa-solid fa-microphone"></i> Voice</button>
+                    </div>
+
+                    <form id="upload-form" enctype="multipart/form-data">
+                        <!-- Video Input Wrap -->
+                        <div id="video-input-container">
+                            <div class="drop-zone" id="drop-zone">
+                                <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+                                <p>Drag & drop English video, or click to browse</p>
+                                <span class="file-info" id="file-info">Supports .mp4 files</span>
+                                <input type="file" id="video-file" name="video" accept="video/mp4" style="display: none;">
+                            </div>
+                        </div>
+
+                        <!-- Custom Text Input Wrap -->
+                        <div id="text-input-container" class="hide" style="margin-bottom: 1.25rem;">
+                            <label for="english-text-input" style="font-size: 0.9rem; font-weight: 500; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;"><i class="fa-solid fa-pen"></i> Type English Sentences:</label>
+                            <textarea id="english-text-input" placeholder="e.g. Good morning everyone. I am reading a book. I eat a mango." rows="4" style="width:100%; background:rgba(11, 19, 41, 0.7); border:1px solid var(--glass-border); border-radius:10px; color:var(--text-primary); padding:0.75rem; font-family:inherit; font-size:0.9rem; outline:none; resize:none; transition: all 0.2s ease;"></textarea>
+                        </div>
+
+                        <!-- Custom Voice Input Wrap -->
+                        <div id="voice-input-container" class="hide" style="margin-bottom: 1.25rem; text-align: center;">
+                            <label style="font-size: 0.9rem; font-weight: 500; color: var(--text-secondary); display: block; margin-bottom: 0.75rem; text-align: left;"><i class="fa-solid fa-microphone"></i> Record English Speech:</label>
+                            <div class="mic-record-box">
+                                <button type="button" class="btn btn-secondary" id="btn-record-toggle" style="width:auto; min-width:180px; padding: 0.75rem 1.25rem; border-radius: 50px;">
+                                    <i class="fa-solid fa-microphone record-icon"></i> Start Recording
+                                </button>
+                                <div class="recording-indicator hide" id="record-indicator">
+                                    <span class="pulse-dot"></span> Recording...
+                                </div>
+                                <span class="file-info" id="mic-status" style="display:block; margin-top:0.5rem;">Click to start speaking</span>
+                            </div>
+                        </div>
+
+                        <div class="lang-selector-group">
+                            <label for="target-lang"><i class="fa-solid fa-language"></i> Target Language:</label>
+                            <select id="target-lang" name="target_lang">
+                                <option value="te" selected>Telugu (తెలుగు)</option>
+                                <option value="hi">Hindi (हिन्दी)</option>
+                                <option value="ta">Tamil (தமிழ்)</option>
+                                <option value="ml">Malayalam (മലയാളം)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="btn-translate" disabled>
+                            <i class="fa-solid fa-play"></i> Run Translation Pipeline
+                        </button>
+                    </form>
+                    
+                    <!-- Preloaded Demo Videos -->
+                    <div class="demo-videos">
+                        <p class="demo-title">Or use a sample demo video:</p>
+                        <div class="demo-buttons">
+                            <button class="btn btn-secondary btn-sm" id="btn-demo-hello">
+                                <i class="fa-solid fa-photo-film"></i> Load Sample English Video
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pipeline Stepper -->
+                <div class="glass-card pipeline-section">
+                    <h3><i class="fa-solid fa-gears"></i> NLP Translation Pipeline</h3>
+                    <div class="pipeline-stepper" id="pipeline-stepper">
+                        <!-- Steps will be generated by JS -->
+                        <div class="pipeline-step" data-step="1">
+                            <div class="step-num"><i class="fa-solid fa-file-import"></i></div>
+                            <div class="step-details">
+                                <h4>Module 1: Video Input</h4>
+                                <span class="step-status status-pending">Pending</span>
+                            </div>
+                        </div>
+                        <div class="pipeline-step" data-step="2">
+                            <div class="step-num"><i class="fa-solid fa-file-audio"></i></div>
+                            <div class="step-details">
+                                <h4>Module 2: Audio Extraction</h4>
+                                <span class="step-status status-pending">Pending</span>
+                            </div>
+                        </div>
+                        <div class="pipeline-step" data-step="3">
+                            <div class="step-num"><i class="fa-solid fa-microphone-lines"></i></div>
+                            <div class="step-details">
+                                <h4>Module 3: Speech-to-Text</h4>
+                                <span class="step-status status-pending">Pending</span>
+                            </div>
+                        </div>
+                        <div class="pipeline-step" data-step="4">
+                            <div class="step-num"><i class="fa-solid fa-broom"></i></div>
+                            <div class="step-details">
+                                <h4>Module 4: NLP Preprocessing</h4>
+                                <span class="step-status status-pending">Pending</span>
+                            </div>
+                        </div>
+                        <div class="pipeline-step" data-step="5">
+                            <div class="step-num"><i class="fa-solid fa-scissors"></i></div>
+                            <div class="step-details">
+                                <h4>Module 5: Tokenization</h4>
+                                <span class="step-status status-pending">Pending</span>
+                            </div>
+                        </div>
+                        <div class="pipeline-step" data-step="6">
+                            <div class="step-num"><i class="fa-solid fa-tags"></i></div>
+                            <div class="step-details">
+                                <h4>Module 6: Brill POS Tagging</h4>
+                                <span class="step-status status-pending">Pending</span>
+                            </div>
+                        </div>
+                        <div class="pipeline-step" data-step="7">
+                            <div class="step-num"><i class="fa-solid fa-leaf"></i></div>
+                            <div class="step-details">
+                                <h4>Modules 7-8: Stemming & Lemma</h4>
+                                <span class="step-status status-pending">Pending</span>
+                            </div>
+                        </div>
+                        <div class="pipeline-step" data-step="9">
+                            <div class="step-num"><i class="fa-solid fa-tree-city"></i></div>
+                            <div class="step-details">
+                                <h4>Module 9: Morphological Analysis</h4>
+                                <span class="step-status status-pending">Pending</span>
+                            </div>
+                        </div>
+                        <div class="pipeline-step" data-step="10">
+                            <div class="step-num"><i class="fa-solid fa-location-dot"></i></div>
+                            <div class="step-details">
+                                <h4>Module 10: Named Entity Recognition</h4>
+                                <span class="step-status status-pending">Pending</span>
+                            </div>
+                        </div>
+                        <div class="pipeline-step" data-step="11">
+                            <div class="step-num"><i class="fa-solid fa-book-atlas"></i></div>
+                            <div class="step-details">
+                                <h4>Module 11: Dictionary Lookup</h4>
+                                <span class="step-status status-pending">Pending</span>
+                            </div>
+                        </div>
+                        <div class="pipeline-step" data-step="12">
+                            <div class="step-num"><i class="fa-solid fa-arrows-spin"></i></div>
+                            <div class="step-details">
+                                <h4>Module 12: Rule Reordering (SVO &rarr; SOV)</h4>
+                                <span class="step-status status-pending">Pending</span>
+                            </div>
+                        </div>
+                        <div class="pipeline-step" data-step="13">
+                            <div class="step-num"><i class="fa-solid fa-language"></i></div>
+                            <div class="step-details">
+                                <h4 id="module-13-label">Module 13: Telugu Gen & Morphology</h4>
+                                <span class="step-status status-pending">Pending</span>
+                            </div>
+                        </div>
+                        <div class="pipeline-step" data-step="14">
+                            <div class="step-num"><i class="fa-solid fa-volume-high"></i></div>
+                            <div class="step-details">
+                                <h4>Module 14: Text-to-Speech</h4>
+                                <span class="step-status status-pending">Pending</span>
+                            </div>
+                        </div>
+                        <div class="pipeline-step" data-step="15">
+                            <div class="step-num"><i class="fa-solid fa-film"></i></div>
+                            <div class="step-details">
+                                <h4>Module 15: Audio-Video Merging</h4>
+                                <span class="step-status status-pending">Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area: Video Player & NLP Inspector -->
+            <div class="dashboard-content">
+                <!-- Video Comparison Player -->
+                <div class="glass-card video-player-section">
+                    <h3><i class="fa-solid fa-circle-play"></i> Video Playback</h3>
+                    <div class="players-grid">
+                        <div class="player-container">
+                            <span class="player-label">Original English Speech</span>
+                            <video id="player-original" controls>
+                                <source src="" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                        <div class="player-container">
+                            <span class="player-label" id="translated-player-label">Translated Telugu Speech</span>
+                            <video id="player-translated" controls>
+                                <source src="" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            <div class="no-video-placeholder" id="video-placeholder">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <p>Process translation to generate Telugu video</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Logs / Transcription Summary -->
+                <div class="glass-card summary-card hide" id="summary-card">
+                    <div class="summary-header">
+                        <h3><i class="fa-solid fa-quote-left"></i> Translation Summary</h3>
+                        <div class="evaluation-metric" id="bleu-metric-container">
+                            <span class="metric-label">Average BLEU Score</span>
+                            <span class="metric-value" id="avg-bleu-val">--</span>
+                        </div>
+                    </div>
+                    <div class="transcription-comparison">
+                        <div class="text-box">
+                            <strong>English Source:</strong>
+                            <p id="summary-english"></p>
+                        </div>
+                        <div class="text-box telugu-text-box">
+                            <strong id="output-lang-label">Telugu Output:</strong>
+                            <p id="summary-telugu" lang="te"></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Named Entities Found -->
+                    <div class="ner-container" id="summary-ner-container">
+                        <strong>Named Entities Detected:</strong>
+                        <div class="ner-tags" id="ner-tags-list"></div>
+                    </div>
+                </div>
+
+                <!-- Deep NLP Inspection Pane -->
+                <div class="glass-card nlp-inspector hide" id="nlp-inspector">
+                    <div class="inspector-header">
+                        <h3><i class="fa-solid fa-microscope"></i> Deep NLP Pipeline Inspector</h3>
+                        <div class="sentence-selector">
+                            <label for="sentence-select">Select Sentence:</label>
+                            <select id="sentence-select">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Tabs for intermediate stages -->
+                    <div class="tabs-nav">
+                        <button class="tab-btn active" data-tab="pos"><i class="fa-solid fa-tags"></i> Brill POS Tags</button>
+                        <button class="tab-btn" data-tab="morph"><i class="fa-solid fa-dna"></i> Morphological Analysis</button>
+                        <button class="tab-btn" data-tab="reorder"><i class="fa-solid fa-shuffle"></i> SVO to SOV Reordering</button>
+                        <button class="tab-btn" data-tab="eval"><i class="fa-solid fa-chart-simple"></i> BLEU Evaluation</button>
+                    </div>
+
+                    <!-- Tab Content Panes -->
+                    <div class="tabs-content">
+                        <!-- Tab 1: POS Tag Table -->
+                        <div class="tab-pane active" id="tab-pos">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Word Token</th>
+                                        <th>Brill Original Tag</th>
+                                        <th>POS Category</th>
+                                        <th>Explanation</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pos-table-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Tab 2: Morphology Grid -->
+                        <div class="tab-pane" id="tab-morph">
+                            <div class="morph-cards-grid" id="morph-cards-container">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Tab 3: Reordering Visualization -->
+                        <div class="tab-pane" id="tab-reorder">
+                            <div class="reorder-viz">
+                                <div class="reorder-block">
+                                    <h5>English Structure (SVO)</h5>
+                                    <div class="token-flow" id="svo-flow">
+                                        <!-- Populated dynamically -->
+                                    </div>
+                                </div>
+                                <div class="reorder-arrow"><i class="fa-solid fa-circle-down"></i></div>
+                                <div class="reorder-block">
+                                    <h5>Telugu Reordered & Inflected Structure (SOV)</h5>
+                                    <div class="token-flow" id="sov-flow">
+                                        <!-- Populated dynamically -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 4: Evaluation Details -->
+                        <div class="tab-pane" id="tab-eval">
+                            <div class="eval-metrics">
+                                <div class="metric-circle-container">
+                                    <div class="metric-circle" id="bleu-circle">
+                                        <span class="value" id="sentence-bleu-val">--</span>
+                                        <span class="label">BLEU %</span>
+                                    </div>
+                                </div>
+                                <div class="eval-details-box">
+                                    <h5 id="eval-ref-label">Reference Telugu Translations (from test_sentences.json):</h5>
+                                    <ul class="references-list" id="references-list">
+                                        <!-- Populated dynamically -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Processing Loader Modal -->
+    <div class="modal" id="loader-modal">
+        <div class="modal-content">
+            <div class="spinner"></div>
+            <h3>Running NLP Translation Engine...</h3>
+            <p>Please wait while we extract, transcribe, analyze, reorder, synthesize, and compile your video.</p>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="pipeline-progress-bar"></div>
+            </div>
+            <div class="modal-status" id="modal-status-text">Uploading video...</div>
+        </div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
